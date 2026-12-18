@@ -8,13 +8,13 @@ android {
 
     defaultConfig {
         // Different from the official app (tv.spelunkr.app), so both can be installed side by side
-        applicationId "tv.spelunkr.gecko"
+        applicationId "com.touhou.kouma.eosd.v102h"
         targetSdk 34
-        versionCode 2
-        versionName "1.1"
+        versionCode 1023
+        versionName "1.02h"
 
         buildConfigField "boolean", "KIOSK", "false"
-        buildConfigField "String", "START_URL", "\"https://spelunkr.tv/\""
+        buildConfigField "String", "START_URL", "\"https://touhouonline.com/?game=th06\""
     }
 
     buildFeatures {
