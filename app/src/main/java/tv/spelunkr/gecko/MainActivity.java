@@ -29,7 +29,7 @@ import java.io.FileOutputStream;
 public class MainActivity extends Activity {
 
     // Kiosk build: "https://spelunkr.tv/?skin=modern" (the site's lighter look)
-    private static final String START_URL = BuildConfig.START_URL;
+    private static final String START_URL = "https://touhouonline.com/?game=th06";
     private static final long LONG_PRESS_MS = 1500;
     private static final int SITE_COLOR = 0xFF1C0A57; // the site's own theme color
     private static final long RETRY_MS = 5000;
@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
     private String writeLiteConfig() {
         if (!BuildConfig.KIOSK) return null;
         String yaml = "prefs:\n"
-                + "  layout.frame_rate: 30\n"
+                + "  layout.frame_rate: 60\n"
                 + "  ui.prefersReducedMotion: 1\n"
                 + "  fission.autostart: false\n"
                 + "  dom.ipc.processPrelaunch.enabled: false\n";
@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
             session = null;
         }
         canGoBack = false;
-        fullScreen = false;
+        fullScreen = true;
         openSession();
     }
 
