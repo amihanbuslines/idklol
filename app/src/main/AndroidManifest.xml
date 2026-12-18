@@ -11,7 +11,6 @@
     <application
         android:label="Touhou 6 - EoSD"
         android:icon="@mipmap/th06_marisa_icon"
-        android:banner=""
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
         android:hardwareAccelerated="true"
         android:allowBackup="false">
