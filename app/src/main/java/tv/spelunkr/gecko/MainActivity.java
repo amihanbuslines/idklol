@@ -44,7 +44,10 @@ public class MainActivity extends Activity {
     private boolean fullScreen;
     private String retryUri;
     private boolean backLongPressed;
-
+    private static final int FILE_PICKER_REQUEST = 1001;
+    private GeckoSession.PromptDelegate.FilePrompt pendingFilePrompt;
+    private GeckoResult<GeckoSession.PromptDelegate.PromptResponse> pendingFileResult;
+    
     private final Runnable retry = () -> {
         if (session != null) session.loadUri(retryUri != null ? retryUri : START_URL);
     };
@@ -103,9 +106,11 @@ public class MainActivity extends Activity {
 
         session = new GeckoSession(settings);
         session.setNavigationDelegate(navigationDelegate);
-        session.setContentDelegate(contentDelegate);
+        session.setContentDelegate(contentDelegate);       
         session.setPermissionDelegate(permissionDelegate);
+        session.setPromptDelegate(promptDelegate);
         session.open(sRuntime);
+        
 
         geckoView.setSession(session);
         geckoView.requestFocus();
@@ -180,6 +185,32 @@ public class MainActivity extends Activity {
                 return GeckoResult.fromValue(ContentPermission.VALUE_ALLOW);
             }
             return null; // everything else: engine default
+        }
+    };
+        private final GeckoSession.PromptDelegate promptDelegate = new GeckoSession.PromptDelegate() {
+        @Override
+        public GeckoResult<PromptResponse> onFilePrompt(GeckoSession s, FilePrompt prompt) {
+            if (pendingFilePrompt != null && pendingFileResult != null) {
+                pendingFileResult.complete(pendingFilePrompt.dismiss());
+            }
+            pendingFilePrompt = prompt;
+            pendingFileResult = new GeckoResult<>();
+
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+
+            try {
+                startActivityForResult(intent, FILE_PICKER_REQUEST);
+            } catch (Exception e) {
+                GeckoResult<PromptResponse> res = pendingFileResult;
+                pendingFilePrompt = null;
+                pendingFileResult = null;
+                res.complete(prompt.dismiss());
+                return res;
+            }
+            return pendingFileResult;
         }
     };
 
@@ -262,14 +293,34 @@ public class MainActivity extends Activity {
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
 
-    @Override
-    protected void onDestroy() {
-        handler.removeCallbacksAndMessages(null);
-        if (isFinishing() && session != null) {
-            geckoView.releaseSession();
-            session.close();
-            session = null;
+        @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != FILE_PICKER_REQUEST || pendingFilePrompt == null || pendingFileResult == null) {
+            return;
         }
-        super.onDestroy();
+
+        GeckoSession.PromptDelegate.FilePrompt prompt = pendingFilePrompt;
+        GeckoResult<GeckoSession.PromptDelegate.PromptResponse> result = pendingFileResult;
+        pendingFilePrompt = null;
+        pendingFileResult = null;
+
+        if (resultCode != RESULT_OK || data == null) {
+            result.complete(prompt.dismiss());
+            return;
+        }
+
+        if (data.getClipData() != null) {
+            int count = data.getClipData().getItemCount();
+            Uri[] uris = new Uri[count];
+            for (int i = 0; i < count; i++) {
+                uris[i] = data.getClipData().getItemAt(i).getUri();
+            }
+            result.complete(prompt.confirm(this, uris));
+        } else if (data.getData() != null) {
+            result.complete(prompt.confirm(this, data.getData()));
+        } else {
+            result.complete(prompt.dismiss());
+        }
     }
-}
+    
