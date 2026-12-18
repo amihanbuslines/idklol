@@ -9,9 +9,9 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
-        android:label="Spelunkr Gecko"
+        android:label="Touhou 6 - EoSD"
         android:icon="@mipmap/ic_launcher"
-        android:banner="@drawable/banner"
+        android:banner=""
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
         android:hardwareAccelerated="true"
         android:allowBackup="false">
